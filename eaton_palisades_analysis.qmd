@@ -1,0 +1,54 @@
+## About
+In early January of 2025, the Eaton and Palisades fires burned through portions of Los Angeles county, destroying many residences and leaving communities realing in the aftermath. This analysis looks at the fire perimeters of both fires, as well as a Landsat8 image captured on 23 February 2025. The fire perimeters, when combined with the Landsat8 image, show the burn scars of the two fires. Additionally, this analysis looks at land cover within the Eaton and Palisades burn perimeters to aid in better understanding the type and extent of damage across the region. The final map is produced as a false-colour composite to better highlight the burn scars in comparision to the surrounding vegetation. 
+
+## Highlights of Analysis
+- False Colour Image Analysis
+- Land Cover Analysis
+
+## Dataset descriptions
+This analysis will use multiple datasets:
+
+**First dataset:Landsat Collection 2 Level-2 atmospherically:**
+* Collection of bands (**red,green,blue,near-infrared and shortwave infared**)
+  - `landsat8-2025-02-23-palisades-eaton.nc`
+  
+**Second dataset:Fire perimeters for the Eaton and Palisades fires:** 
+- *More than one File*
+  - `Eaton_Perimeter_20250121`
+  - `Palisades_Perimieter_20250121`
+
+```{python}
+# Import libraries
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import geopandas as gpd
+import xarray as xr   
+import rioxarray as rioaxr
+```
+
+```{python}
+# Import fire perimeters
+
+palisades = gpd.read_file(os.path.join('data', 
+                                    'Palisades_Perimieter_20250121', 
+                                    'Palisades_Perimieter_20250121.shp'))
+
+
+eaton = gpd.read_file(os.path.join('data', 
+                                    'Eaton_Perimeter_20250121', 
+                                    'Eaton_Perimeter_20250121.shp'))
+
+# Import Landsat8 data using `xr.open_dataset()`
+fp = os.path.join('data', 'landsat8-2025-02-23-palisades-eaton.nc')
+landsat = xr.open_dataset(fp)
+landsat                                  
+```
+
+```{python}
+
+```
+
+## Link to GitHub Repository
+https://github.com/eowen19/eds220-hwk4
