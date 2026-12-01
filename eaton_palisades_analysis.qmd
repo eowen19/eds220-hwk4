@@ -25,10 +25,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import geopandas as gpd
 import xarray as xr   
-import rioxarray as rioaxr
-```
+#import rioxarray as rioaxr
 
-```{python}
 # Import fire perimeters
 
 palisades = gpd.read_file(os.path.join('data', 
@@ -42,13 +40,60 @@ eaton = gpd.read_file(os.path.join('data',
 
 # Import Landsat8 data using `xr.open_dataset()`
 fp = os.path.join('data', 'landsat8-2025-02-23-palisades-eaton.nc')
-landsat = xr.open_dataset(fp)
-landsat                                  
+landsat = xr.open_dataset(fp)   
+```
+
+
+```{python}
+# Isolate NAs within the bands
+bands = ['red','green','blue', 'nir08', 'swir22']
+# Replace NA values with zeros
+landsat = landsat.fillna(value= 0)
+# Select the short-wave infrared, near-infrared, and red bands of the Landsat dataset. Convert to an xarray.Dataarray.
+landsat[["swir22", "nir08", "red"]].to_dataarray().plot.imshow(robust=True)
+plt.show()
 ```
 
 ```{python}
-
+# Use `rio.write_crs()` to recover the Landsat dataset CRS
+landsat = landsat.rio.write_crs('EPSG:32611', inplace=True)
+# Match Eaton, Palisades CRSs to Landsat CRS
+eaton = eaton.to_crs(landsat.rio.crs)
+palisades = palisades.to_crs(landsat.rio.crs)
 ```
 
+```{python}
+#Finding max coordinates of fire polygons
+eaton_max = eaton.geometry.get_coordinates().max()
+palisades_max = palisades.geometry.get_coordinates().max()
+
+
+#Max coords
+max_x = [eaton_max.iloc[0], palisades_max.iloc[0]]
+max_y = [eaton_max.iloc[1], palisades_max.iloc[1]]
+
+#Create map to combine landsat data and fire perimeters
+fig, ax = plt.subplots(figsize=(10,8))
+
+#Plot false color composite
+landsat[['swir22','nir08','red']].to_dataarray().plot.imshow(ax = ax, robust=True)
+
+#Overlay Palisades and Eaton fire perimeters
+eaton.boundary.plot(ax=ax, edgecolor='aqua', linewidth=0.8, label='Eaton Fire perimeter')
+palisades.boundary.plot(ax=ax, edgecolor='blue', linewidth=0.8, label='Palisades Fire perimeter')
+
+#Add title, x/y axes labels, and legend
+ax.set_title('False Color Analysis of 2025 Palisades and Eaton Fires')
+plt.xlabel('x-Coordinate Projection (meter)')
+plt.ylabel('y-Coordinate Projection (meter)')
+plt.legend()
+
+#Add fire name annotations
+combined_fires = pd.concat([eaton, palisades])
+for x, y, name in zip(max_x, max_y, combined_fires['FIRE_NAME']):
+    ax.text(x,y-7500,name, fontsize=16, ha='left', va = 'top', color= 'white', fontweight='bold')
+
+plt.show()
+```
 ## Link to GitHub Repository
 https://github.com/eowen19/eds220-hwk4
