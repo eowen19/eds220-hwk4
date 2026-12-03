@@ -7,7 +7,8 @@ __pycache__/
 *.so
 
 /data
-
+Task1_HW4_Owen.pdf
+Task1_HW4_Owen.docx
 # Distribution / packaging
 .Python
 build/
